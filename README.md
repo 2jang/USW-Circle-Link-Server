@@ -25,7 +25,7 @@
 |---|---|
 | 웹 서비스 (운영 중) | https://donggurami.net |
 | API 서버 | https://api.donggurami.net |
-| 프론트엔드(APP) 저장소 | https://github.com/2jang/USW-Circle-Link-APP |
+| 프론트엔드 저장소 (팀원 작업) | 웹(Vue): [USW-Circle-Link/USW-Circle-Link-Web](https://github.com/USW-Circle-Link/USW-Circle-Link-Web) · 앱(Flutter): [USW-Circle-Link/USW-Circle-Link-APP](https://github.com/USW-Circle-Link/USW-Circle-Link-APP) |
 | 앱 출시 이력 | [App Store](https://apps.apple.com/kr/app/id6692607046) · [Google Play](https://play.google.com/store/apps/details?id=com.usw.flag.temp.usw_circle_link) |
 
 ## 📌 프로젝트 소개
@@ -40,6 +40,22 @@
 - 지원서 실체는 **구글폼에 위임**하고, 서버는 "지원 사실"만 기록합니다(`WAIT → PASS / FAIL`).
 - 합격/불합격 결과는 **FCM 푸시**로 통보하고, 통보 4일 후 지원서를 스케줄러가 자동 삭제합니다.
 - 엑셀로 등록된 부원은 **계정 없는 프로필(비회원)** 로 존재하다가, 가입 절차를 거쳐 계정과 연결된 정회원으로 승격됩니다.
+
+## 🙋 내 기여 범위
+
+1기 운영 이후 **2기(2025.09~10)에 백엔드 팀장으로 합류**해, 모바일 앱 → 웹 전환 시기의 서버 유지보수와 신규 기능을 맡았습니다. 이 기간 main에 머지된 PR 55건을 머지했습니다. 이 서버의 상당 부분은 1기 팀원들이 만들었으므로, 제가 만든 것과 팀원이 만든 것을 나눠 적습니다.
+
+**제가 만든 것**
+
+| 항목 | 내용 | 근거 |
+|---|---|---|
+| 동아리의 밤 현장 인증 | 4자리 공용 코드 + 사용자당 1회 + 레이트리밋 인증 API. 저장소를 Redis에서 MySQL로 옮겨 인증 이력을 영구 보존. 행사 당일(2025-10-30) 인증 210건 처리 | PR #584~#596, `02010eb` · 최종 리팩터링 일부는 팀원(#622) |
+| 웹 전환용 CORS·쿠키 정비 | 다중 origin 지원, 리프레시 쿠키 SameSite/Secure 프로퍼티화, GET 본문 요청을 POST로 수정, 허용 헤더 정리 | PR #565~#567, #570, #577, #603 |
+| 지원서 중복 제출 방지 | 선조회만으로 막지 못하는 동시 제출을 DB 부분 유니크 제약(`uk_aplict_active`)으로 최종 방어하고, 제약 위반을 `ALREADY_APPLIED`로 변환 | PR #612, `0b85fdf` |
+| 배포 자가복구 | 배포 중 헬스체크가 실패하면 포트 정리 → 콜드스타트 → 재검사하는 Self-Heal 단계, 상태 파일 폴백, Pinpoint 기동 오류 수정 | PR #588~#590, `022e16f` |
+| API 문서 | springdoc Swagger UI(`/`) + ReDoc(`/docs`), 서버 URL 옵션 | PR #597~#604, #623 |
+
+**팀원이 만든 것**: JWT·Spring Security·Redis 리프레시 토큰(RTR), Bucket4j 분산 레이트리밋, 엑셀 일괄 등록·합불 처리·FCM, 블루/그린 배포 파이프라인 원형과 Pinpoint 도입, 예외 처리 체계.
 
 ## ✨ 주요 기능
 
@@ -72,13 +88,13 @@ src/main/java/com/USWCicrcleLink/server
 | 분류 | 기술 |
 |---|---|
 | 언어 / 빌드 | Java 17, Gradle |
-| 프레임워크 | Spring Boot 3.3.1 (Web, Validation, HATEOAS, AOP) |
+| 프레임워크 | Spring Boot 3.3.1 (Web, Validation, AOP) |
 | DB / ORM | MySQL 8.0.35, Spring Data JPA(Hibernate), p6spy(SQL 로깅) |
 | 인메모리 저장소 | Redis 7.0.15 (Lettuce) — 리프레시 토큰 저장소 + 레이트리밋 버킷 전용(캐시 용도 아님) |
 | 보안 | Spring Security, JJWT 0.11.5, BCrypt, Jsoup(XSS 새니타이즈) |
 | 레이트리밋 | Bucket4j 8.7.0 + bucket4j-redis — AOP 기반 분산 버킷 |
 | 스토리지 | AWS S3 — presigned URL 방식 업로드/조회(유효 1시간) |
-| 알림 / 메일 | Firebase FCM(HTTP v1), Naver SMTP(JavaMailSender, 비동기 발송) |
+| 알림 / 메일 | Firebase FCM(HTTP v1), Naver SMTP(JavaMailSender) — `@Async`가 선언돼 있지만 `@EnableAsync`가 없어 **실제로는 요청 스레드에서 동기 발송**됩니다 |
 | API 문서화 | springdoc-openapi 2.6.0 (Swagger UI) + ReDoc |
 | 기타 | Apache POI(엑셀), Thymeleaf(메일 템플릿·인증 페이지) |
 | 인프라 / 운영 | AWS Lightsail, Nginx(블루/그린), Docker Compose, GitHub Actions, Pinpoint 3.0.1(APM) |
@@ -171,6 +187,8 @@ docker-compose up -d
 
 `local` / `prod` / `test` 각 그룹이 `secret` + `file` + `security`를 공통으로 로드합니다.
 
+> 동아리의 밤 이벤트 인증 코드는 `EVENT_CODE` 환경변수(`event.code`)로만 주입합니다. 코드에 기본값이 없으며, 설정하지 않으면 서버는 정상 기동하지만 모든 이벤트 인증 요청을 거절합니다.
+
 ## ⚙️ CI/CD · 배포
 
 `main` 브랜치 대상 PR이 머지되면 GitHub Actions가 AWS Lightsail에 **블루/그린 무중단 배포**를 수행합니다.
@@ -200,8 +218,17 @@ flowchart LR
 ./gradlew test
 ```
 
-- 테스트 파일 12개 — `admin` · `aplict` · `clubIntro` · `profile` 도메인 위주로 작성되어 있습니다.
-- `user` · `clubLeader` · `email` 도메인 테스트는 없어 **커버리지가 제한적**입니다.
+통합 테스트는 Testcontainers로 MySQL 8.0.35 컨테이너를 띄우므로 **Docker가 실행 중이어야** 합니다. 배포 워크플로의 `./gradlew build`도 이 테스트를 실행하므로, 테스트가 실패하면 배포되지 않습니다.
+
+**실제로 실행되는 테스트: 11개**
+
+| 테스트 | 종류 | 검증 내용 |
+|---|---|---|
+| `aplict/service/AplictConcurrentSubmitTest` (3개) | 통합 (Testcontainers MySQL) | 같은 사용자의 동시 제출 20건 → **1건 성공, 19건 `ALREADY_APPLIED`** / 처리 완료된 지원서는 제약에서 빠져 재지원 가능 / DB 제약 단독으로 미처리 지원서 2번째 INSERT 거부 |
+| `user/service/EventVerificationServiceTest` (8개) | 단위 (Mockito) | 정상 인증과 가입 순 첫 동아리 기준 저장, 중복 인증, 틀린 코드, 코드 미설정 시 전부 거절, 동시 요청의 유니크 제약 위반 변환, 프로필·동아리 없음, 상태 조회 |
+
+- 지원서 테이블은 엔티티에 운영 DDL과 같은 `active_flag` 생성 컬럼과 `uk_aplict_active(club_id, profile_id, active_flag)`를 선언해, 로컬·테스트 스키마도 운영과 같은 규칙으로 만들어집니다.
+- **그 외 기존 테스트 12개 파일(`admin` · `aplict` · `club` · `profile`)은 전부 주석 처리된 상태**이며 실행되지 않습니다. 2024-08 Spring Security 도입 이후 깨진 채로 주석 처리되었고, `user` · `clubLeader` · `email` 도메인은 테스트가 없습니다. 커버리지는 여전히 제한적입니다.
 
 ## 📚 문서
 
