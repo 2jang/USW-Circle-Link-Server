@@ -30,6 +30,7 @@ public interface ClubMembersRepository extends JpaRepository<ClubMembers,Long>, 
     @Query("SELECT cm.profile FROM ClubMembers cm WHERE cm.club.clubUUID = :clubUUID")
     List<Profile> findProfilesByClubUUID(UUID clubUUID);
 
-    @Query("SELECT cm.club.clubUUID FROM ClubMembers cm WHERE cm.profile.profileId = :profileId")
+    // 가입 순(clubMemberId 오름차순)으로 고정해, 호출부의 get(0)이 항상 같은 동아리를 가리키게 한다
+    @Query("SELECT cm.club.clubUUID FROM ClubMembers cm WHERE cm.profile.profileId = :profileId ORDER BY cm.clubMemberId ASC")
     List<UUID> findClubUUIDsByProfileId(@Param("profileId") Long profileId);
 }

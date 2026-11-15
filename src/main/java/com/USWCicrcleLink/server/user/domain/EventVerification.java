@@ -9,8 +9,10 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "event_verification_table",
+        // 운영 DB DDL과 일치시킴: 제약 이름은 과거 이름(UK_event_user_club)을 유지하지만 실제 컬럼은 user_uuid 단일이다.
+        // 즉 "사용자당 1회 인증"이 DB 레벨 규칙이다.
         uniqueConstraints = {
-                @UniqueConstraint(name = "UK_event_user_club", columnNames = {"user_uuid", "club_uuid"})
+                @UniqueConstraint(name = "UK_event_user_club", columnNames = {"user_uuid"})
         }
 )
 @Getter
