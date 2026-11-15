@@ -13,9 +13,11 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+// 운영 DB DDL과 일치: active_flag(미처리일 때만 1, 처리 후 NULL) 생성 컬럼에 유니크를 걸어
+// MySQL에 없는 부분 유니크 인덱스를 흉내낸다. → (동아리, 지원자)당 "미처리 지원서"만 1건, 처리된 과거 이력은 여러 건 허용.
 @Table(name = "APLICT_TABLE",
         uniqueConstraints = {
-                @UniqueConstraint(name = "uk_aplict_active", columnNames = {"club_id", "profile_id", "aplict_checked"})
+                @UniqueConstraint(name = "uk_aplict_active", columnNames = {"club_id", "profile_id", "active_flag"})
         }
 )
 public class Aplict {
@@ -49,6 +51,11 @@ public class Aplict {
 
     @Column(name = "aplict_delete_date")
     private LocalDateTime deleteDate;
+
+    // DB가 계산하는 읽기 전용 컬럼 (애플리케이션은 쓰지 않는다). 운영 DDL과 같은 정의.
+    @Column(name = "active_flag", insertable = false, updatable = false,
+            columnDefinition = "tinyint GENERATED ALWAYS AS ((case when (aplict_checked = 0x00) then 1 else NULL end)) STORED")
+    private Integer activeFlag;
 
     @PrePersist
     public void generateUUID() {

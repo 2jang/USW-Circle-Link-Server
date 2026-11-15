@@ -23,9 +23,17 @@ repositories {
 	mavenCentral()
 }
 
+// Docker Engine 29+는 구버전 클라이언트 API를 거부하므로, Boot 3.3.1 관리 버전(1.19.x) 대신 호환 버전을 쓴다
+ext['testcontainers.version'] = '1.21.4'
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+	// 통합 테스트: 운영과 같은 MySQL 8.0 컨테이너
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:mysql'
 	implementation 'org.springframework:spring-web'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
