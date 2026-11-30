@@ -54,6 +54,7 @@
 | 지원서 중복 제출 방지 | 선조회만으로 막지 못하는 동시 제출을 DB 부분 유니크 제약(`uk_aplict_active`)으로 최종 방어하고, 제약 위반을 `ALREADY_APPLIED`로 변환 | PR #612, `0b85fdf` |
 | 배포 자가복구 | 배포 중 헬스체크가 실패하면 포트 정리 → 콜드스타트 → 재검사하는 Self-Heal 단계, 상태 파일 폴백, Pinpoint 기동 오류 수정 | PR #588~#590, `022e16f` |
 | API 문서 | springdoc Swagger UI(`/`) + ReDoc(`/docs`), 서버 URL 옵션 | PR #597~#604, #623 |
+| 프로필 중복 확인 | 이름·학번·전화번호가 모두 같은 프로필의 등록 여부와 소속 동아리를 알려 주는 조회 API. 로그인 없이 호출하는 API라서, 값 대입을 막는 학번별·전화번호별 레이트리밋(5회/5분)을 추가 | PR #606, `34a2bbf` · 레이트리밋은 참여 기간 이후 이 저장소에만 추가(팀 저장소에는 없음) |
 
 **팀원이 만든 것**: JWT·Spring Security·Redis 리프레시 토큰(RTR), Bucket4j 분산 레이트리밋, 엑셀 일괄 등록·합불 처리·FCM, 블루/그린 배포 파이프라인 원형과 Pinpoint 도입, 예외 처리 체계.
 
@@ -139,7 +140,7 @@ src/main/java/com/USWCicrcleLink/server
 | 엔드포인트 | REST 총 **82개** |
 | 공통 응답 래퍼 | `ApiResponse { message, data }` |
 | 에러 코드 | `ExceptionType` 기반 약 103종 (`ErrorResponse`로 일관 응답) |
-| 레이트리밋 | 로그인·메일 발송·코드 검증 등 어뷰징 취약 경로에 5회/5분 (Bucket4j + Redis) |
+| 레이트리밋 | 로그인·메일 발송·코드 검증·프로필 중복 확인 등 어뷰징 취약 경로에 5회/5분 (Bucket4j + Redis) |
 | API 문서 | Swagger UI `/` · ReDoc `/docs` |
 | 헬스체크 | `GET /health-check` |
 
@@ -220,12 +221,14 @@ flowchart LR
 
 통합 테스트는 Testcontainers로 MySQL 8.0.35 컨테이너를 띄우므로 **Docker가 실행 중이어야** 합니다. 배포 워크플로의 `./gradlew build`도 이 테스트를 실행하므로, 테스트가 실패하면 배포되지 않습니다.
 
-**실제로 실행되는 테스트: 11개**
+**실제로 실행되는 테스트: 18개**
 
 | 테스트 | 종류 | 검증 내용 |
 |---|---|---|
 | `aplict/service/AplictConcurrentSubmitTest` (3개) | 통합 (Testcontainers MySQL) | 같은 사용자의 동시 제출 20건 → **1건 성공, 19건 `ALREADY_APPLIED`** / 처리 완료된 지원서는 제약에서 빠져 재지원 가능 / DB 제약 단독으로 미처리 지원서 2번째 INSERT 거부 |
 | `user/service/EventVerificationServiceTest` (8개) | 단위 (Mockito) | 정상 인증과 가입 순 첫 동아리 기준 저장, 중복 인증, 틀린 코드, 코드 미설정 시 전부 거절, 동시 요청의 유니크 제약 위반 변환, 프로필·동아리 없음, 상태 조회 |
+| `profile/service/ProfileDuplicationCheckLimiterTest` (5개) | 단위 (Mockito + 메모리 Bucket4j 버킷) | 요청 한 건이 학번·전화번호 버킷에서 토큰을 하나씩 소비 / 같은 학번에 전화번호를 바꿔 가며 확인하면 6번째부터 거절 / 같은 전화번호에 학번을 바꿔도 6번째부터 거절 / 다른 학번·전화번호는 영향 없음 / 한쪽이 초과돼도 다른 쪽 토큰은 소비 |
+| `profile/api/ProfileDuplicationCheckApiTest` (2개) | 단위 (Mockito) | 요청 횟수 확인을 조회보다 먼저 실행 / 초과하면 프로필을 조회하지 않고 거절 |
 
 - 지원서 테이블은 엔티티에 운영 DDL과 같은 `active_flag` 생성 컬럼과 `uk_aplict_active(club_id, profile_id, active_flag)`를 선언해, 로컬·테스트 스키마도 운영과 같은 규칙으로 만들어집니다.
 - **그 외 기존 테스트 12개 파일(`admin` · `aplict` · `club` · `profile`)은 전부 주석 처리된 상태**이며 실행되지 않습니다. 2024-08 Spring Security 도입 이후 깨진 채로 주석 처리되었고, `user` · `clubLeader` · `email` 도메인은 테스트가 없습니다. 커버리지는 여전히 제한적입니다.

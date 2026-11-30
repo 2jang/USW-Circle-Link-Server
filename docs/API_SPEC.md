@@ -422,8 +422,9 @@ ApiResponse/ErrorResponse가 아닌 **별도 포맷**입니다.
 | `WITHDRAWAL_CODE` | 5회 / 5분 | intervally(5, 5분) | **로그인 사용자 UUID** | UserController:220 |
 | `LEADER_CHANGE_PW` | 5회 / **1분** | intervally(5, 1분) | — | **코드상 사용처 없음 (enum만 정의됨)** |
 | `EVENT_VERIFY` | 5회 / 5분 | intervally(5, 5분) | **로그인 사용자 UUID** | EventVerificationController:47 |
+| `PROFILE_DUPLICATION_CHECK` | 5회 / 5분 | intervally(5, 5분) | 요청의 **학번**과 **전화번호** (버킷 2개: `sn:{학번}:…`, `hp:{전화번호}:…`) | ProfileController → `ProfileDuplicationCheckLimiter` (AOP가 아니라 직접 호출) |
 
-> **IP 기준 레이트리밋은 코드상 존재하지 않습니다.** 키는 account 문자열 또는 UUID입니다.
+> **IP 기준 레이트리밋은 코드상 존재하지 않습니다.** 키는 account 문자열, UUID, 또는 (프로필 중복 확인의 경우) 학번·전화번호입니다.
 > `ClientIdentifier` 인터페이스를 구현한 요청 DTO만 clientId를 제공하며, 미구현 시 clientId가 빈 문자열이 되어 전역 공유 버킷이 됩니다.
 
 ---
@@ -2004,7 +2005,7 @@ HTTP 200
 | 항목 | 값 |
 |---|---|
 | 인증 | **permitAll** (`application-security.yml`의 `/profiles/duplication-check`) — 토큰 불필요 |
-| 레이트리밋 | 없음 |
+| 레이트리밋 | `PROFILE_DUPLICATION_CHECK` **5회 / 5분**. 요청 한 건이 학번 버킷(`sn:{studentNumber}:PROFILE_DUPLICATION_CHECK`)과 전화번호 버킷(`hp:{userHp}:PROFILE_DUPLICATION_CHECK`)에서 토큰을 하나씩 소비한다. 둘 중 하나라도 비면 거절 |
 | Content-Type | application/json |
 
 **요청 바디** — `ProfileDuplicationCheckRequest`
@@ -2062,12 +2063,17 @@ HTTP 200
 HTTP 200 (중복이어도 200, 예외 아님)
 
 **비즈니스 규칙**
-1. Bean Validation(`ValidationSequence`) 통과 후 `profileRepository.findByUserNameAndStudentNumberAndUserHp(3개 완전 일치)` 조회.
-2. 미존재 → `NOT_FOUND` 응답(200).
+1. Bean Validation(`ValidationSequence`) 통과 후, 조회 전에 `ProfileDuplicationCheckLimiter.check(studentNumber, userHp)`가 요청 횟수를 확인한다. 초과하면 조회하지 않고 `TOO_MANY_ATTEMPT`를 던진다.
+2. `profileRepository.findByUserNameAndStudentNumberAndUserHp(3개 완전 일치)` 조회. 미존재 → `NOT_FOUND` 응답(200).
 3. 존재 → `clubMembersRepository.findClubUUIDsByProfileId`로 소속 동아리 UUID 목록 조회 후 위 표대로 분류.
-4. 이 API는 **예외를 던지지 않는다**. (별도 메서드 `checkProfileDuplicated`가 던지는 `PROFILE_ALREADY_EXISTS`(PFL-207)는 이 엔드포인트에서 호출되지 않는다.)
+4. 중복 여부로는 **예외를 던지지 않는다**. (별도 메서드 `checkProfileDuplicated`가 던지는 `PROFILE_ALREADY_EXISTS`(PFL-207)는 이 엔드포인트에서 호출되지 않는다.)
 5. 인증이 없으므로 `profileId` 등 내부 식별자가 비인증 클라이언트에 노출된다.
-- 부수효과: 없음(조회 전용).
+- 부수효과: Redis의 레이트리밋 버킷 2개에서 토큰 소비(조회 자체는 읽기 전용).
+
+**레이트리밋을 학번·전화번호 기준으로 둔 이유**
+- 이 API는 세 값이 모두 맞는지 알려 주므로, 제한이 없으면 두 값을 아는 사람이 나머지 한 값을 대입해 알아낼 수 있다(예: 이름·학번을 알고 전화번호 대입).
+- 학번 버킷은 "학번을 고정하고 전화번호·이름을 바꾸는 시도"를, 전화번호 버킷은 "전화번호를 고정하고 학번을 바꾸는 시도"를 5분에 5회로 제한한다.
+- 세 값을 이미 모두 아는 사람이 등록 여부와 소속 동아리를 확인하는 것은 막지 않는다(로그인 없이 호출하는 점은 그대로).
 
 **에러**
 
@@ -2075,6 +2081,7 @@ HTTP 200 (중복이어도 200, 예외 아님)
 |---|---|---|---|
 | INVALID_ARGUMENT | 400 | 입력 값 검증에 실패했습니다. | 이름/학번/전화번호 검증 위반 |
 | INVALID_REQUEST_BODY | 400 | 유효하지 않은 JSON 혹은 ENUM 값입니다… | `clubUUID`가 UUID 형식이 아닐 때 등 본문 파싱 실패 |
+| ATTEMPT-503 | 400 | 최대 시도 횟수를 초과했습니다. 5분 후  다시 시도 하세요 | 같은 학번 또는 같은 전화번호로 5분에 5회를 넘게 확인 |
 
 ---
 

@@ -88,6 +88,14 @@ public enum RateLimitAction {
         public Bandwidth getLimit() {
             return Bandwidth.classic(5, Refill.intervally(5, Duration.ofMinutes(5)));
         }
+    },
+
+    // 프로필 중복 확인 (학번별·전화번호별로 따로 센다)
+    PROFILE_DUPLICATION_CHECK {
+        @Override
+        public Bandwidth getLimit() {
+            return Bandwidth.classic(5, Refill.intervally(5, Duration.ofMinutes(5)));
+        }
     };
 
     public abstract Bandwidth getLimit();
