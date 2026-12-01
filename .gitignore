@@ -53,3 +53,6 @@ docs/PROJECT_ANALYSIS.md
 docs/README-작성계획.md
 *.pem
 *.ppk
+
+### 홈서버 전용 설정 ###
+.env.homeserver

@@ -21,7 +21,8 @@ public class RedisConfig {
 
     @Bean
     public RedisConnectionFactory redisConnectionFactory() {
-        return new LettuceConnectionFactory();
+        // 설정한 주소로 접속한다. 인자 없이 만들면 설정과 상관없이 항상 localhost:6379 로 접속한다.
+        return new LettuceConnectionFactory(redisHost, Integer.parseInt(redisPort));
     }
 
     @Bean

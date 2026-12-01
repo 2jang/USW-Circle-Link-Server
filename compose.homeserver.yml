@@ -1,0 +1,46 @@
+# 홈서버용 실행 정의 (데모).
+#
+#   주소: https://donggurami-api.2jang.dev → (Cloudflare Tunnel) → 127.0.0.1:8151
+#   첫 화면이 API 문서(Swagger)다.
+#
+# 운영 구성과 다른 점
+#   - DB 와 Redis 는 홈서버의 공용 MySQL(servers-mysql), Redis(servers-redis)를 쓴다.
+#   - 사진은 AWS S3 대신 홈서버의 S3 호환 저장소에 둔다(SERVER_AWS_S3_ENDPOINT).
+#   - 메일 계정과 Firebase 키를 넣지 않는다. 메일 인증과 휴대폰 알림은 동작하지 않는다.
+#   - DB 는 운영 DB 를 개인 저장소 형식으로 바꾸고 개인정보를 가짜 값으로 바꾼 데모용이다.
+#   - 설정은 .env.homeserver 에서 읽는다(homeserver/make-env.sh 가 만든다).
+#
+# 실행
+#   ~/Servers/_infra/bin/provision-db.sh donggurami
+#   homeserver/make-env.sh
+#   docker compose -f compose.homeserver.yml up -d --build
+name: servers-donggurami
+
+services:
+  api:
+    build: .
+    image: servers/usw-circle-link-server
+    container_name: servers-donggurami-api
+    restart: on-failure
+    ports:
+      - "127.0.0.1:8151:8080"
+    env_file:
+      - .env.homeserver
+    environment:
+      TZ: Asia/Seoul
+      SPRING_PROFILES_ACTIVE: prod
+      BASIC_PORT: "8080"
+      REDIS_HOST: servers-redis
+      REDIS_PORT: "6379"
+    mem_limit: 1g
+    networks: [servers-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/health-check || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+networks:
+  servers-net:
+    external: true

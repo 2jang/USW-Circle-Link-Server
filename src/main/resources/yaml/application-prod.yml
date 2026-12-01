@@ -59,7 +59,8 @@ spring:
 
 # CORS 설정 추가
 cors:
-  allowed-origins: "https://donggurami.net,https://*.donggurami.net"
+  # CORS_ALLOWED_ORIGINS 로 바꿀 수 있다(쉼표로 구분). 없으면 아래 기본값을 쓴다.
+  allowed-origins: "${CORS_ALLOWED_ORIGINS:https://donggurami.net,https://*.donggurami.net}"
 
 # 쿠키 설정 추가
 security:
@@ -74,5 +75,7 @@ cloud:
       region: ap-northeast-2
       credentials: default
       bucket: ${SERVER_AWS_S3_BUCKET}
+      # 비어 있으면 AWS S3. 값이 있으면 그 주소의 S3 호환 저장소를 쓴다(자체 호스팅용).
+      endpoint: ${SERVER_AWS_S3_ENDPOINT:}
     stack:
       auto: false
