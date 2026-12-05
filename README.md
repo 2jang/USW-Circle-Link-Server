@@ -96,7 +96,7 @@ src/main/java/com/USWCicrcleLink/server
 | 레이트리밋 | Bucket4j 8.7.0 + bucket4j-redis — AOP 기반 분산 버킷 |
 | 스토리지 | AWS S3 — presigned URL 방식 업로드/조회(유효 1시간) |
 | 알림 / 메일 | Firebase FCM(HTTP v1), Naver SMTP(JavaMailSender) — `@Async`가 선언돼 있지만 `@EnableAsync`가 없어 **실제로는 요청 스레드에서 동기 발송**됩니다 |
-| API 문서화 | springdoc-openapi 2.6.0 (Swagger UI) + ReDoc |
+| API 문서화 | springdoc-openapi 2.6.0 (OpenAPI 문서) + Scalar 화면 |
 | 기타 | Apache POI(엑셀), Thymeleaf(메일 템플릿·인증 페이지) |
 | 인프라 / 운영 | AWS Lightsail, Nginx(블루/그린), Docker Compose, GitHub Actions, Pinpoint 3.0.1(APM) |
 
@@ -141,7 +141,7 @@ src/main/java/com/USWCicrcleLink/server
 | 공통 응답 래퍼 | `ApiResponse { message, data }` |
 | 에러 코드 | `ExceptionType` 기반 약 103종 (`ErrorResponse`로 일관 응답) |
 | 레이트리밋 | 로그인·메일 발송·코드 검증·프로필 중복 확인 등 어뷰징 취약 경로에 5회/5분 (Bucket4j + Redis) |
-| API 문서 | Swagger UI `/` · ReDoc `/docs` |
+| API 문서 | Scalar `/docs` (`/` 는 `/docs` 로 이동) |
 | 헬스체크 | `GET /health-check` |
 
 전체 엔드포인트의 요청/응답·에러 코드·레이트리밋 상세는 [docs/API_SPEC.md](docs/API_SPEC.md)에 정리되어 있습니다.

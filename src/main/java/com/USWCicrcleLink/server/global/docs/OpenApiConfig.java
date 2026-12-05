@@ -24,8 +24,8 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")))
-                .addServersItem(new Server().url("https://api.donggurami.net"))
-                .addServersItem(new Server().url("http://localhost:8080"))
+                // 문서 화면(/docs)이 열린 주소로 요청을 보낸다. 배포한 곳마다 주소가 달라서 상대 주소로 둔다.
+                .addServersItem(new Server().url("/").description("이 서버"))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_SCHEME_NAME));
     }
 }

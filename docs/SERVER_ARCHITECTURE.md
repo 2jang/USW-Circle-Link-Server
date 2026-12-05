@@ -256,7 +256,7 @@ com.USWCicrcleLink.server            ← 베이스 패키지 철자 오탈자("C
 ├─ profile/        api 1 · domain 2 · dto 5 · repository 1 · service 1
 ├─ user/           api 4 · domain 4(+ExistingMember 2) · dto 18 · repository 8 · service 8
 └─ global/
-   ├─ api/         HealthCheckController, DocsController(ReDoc)
+   ├─ api/         HealthCheckController, DocsController(Scalar)
    ├─ bucket4j/    APIRateLimiter, RateLimiterAspect, @RateLimite (Redis 분산 레이트리밋)
    ├─ config/      S3Config, SchedulerConfig
    ├─ data/        DummyData, SeedData

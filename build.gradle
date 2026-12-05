@@ -102,8 +102,8 @@ dependencies {
 	implementation 'com.bucket4j:bucket4j-redis:8.7.0'
 	implementation 'io.lettuce:lettuce-core:6.2.6.RELEASE'
 
-	// OpenAPI (Swagger UI)
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+	// OpenAPI 문서(/v3/api-docs). 화면은 /docs 의 Scalar(templates/scalar.html)라 Swagger UI 는 넣지 않는다
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.6.0'
 	// Explicit swagger annotations (helps IDE resolve types)
 	implementation 'io.swagger.core.v3:swagger-annotations:2.2.22'
 }

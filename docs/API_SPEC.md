@@ -12,9 +12,10 @@
 
 | 항목 | 값 |
 |---|---|
-| 운영 Base URL | `https://api.donggurami.net` (OpenApiConfig 서버 목록) |
+| 운영 Base URL | `https://api.donggurami.net` (팀 운영 서버) |
+| 데모 Base URL | `https://donggurami-api.2jang.dev` (개인 홈서버) |
 | 로컬 Base URL | `http://localhost:8080` |
-| API 문서 | Swagger UI `/` · ReDoc `/docs` |
+| API 문서 | Scalar `/docs` (`/` 는 `/docs` 로 이동) |
 | 헬스체크 | `GET /health-check` |
 | 공통 응답 래퍼 | `ApiResponse{message, data}` |
 | 인증 | JWT Bearer (액세스 30분) + refreshToken 쿠키 (Redis, 7일) |
@@ -49,8 +50,8 @@
 | AdminFloorPhotoController | `/admin/floor/photo` | 3 |
 | AdminNoticeController | `/notices` | 5 |
 | HealthCheckController | `/health-check` | 1 |
-| DocsController | `/docs` | 1 |
-| **합계** | | **82** |
+| DocsController | `/docs`, `/` | 2 |
+| **합계** | | **83** |
 
 ---
 
@@ -499,18 +500,18 @@ ApiResponse/ErrorResponse가 아닌 **별도 포맷**입니다.
 
 | 문서 | 경로 | 근거 |
 |---|---|---|
-| Swagger UI | `/` (루트) | `application-security.yml` → `springdoc.swagger-ui.path: /`, `disable-swagger-default-url: true` |
 | OpenAPI JSON | `/v3/api-docs` | `springdoc.api-docs.path`, 버전 `OPENAPI_3_1` |
-| ReDoc | `/docs` | `DocsController` → `templates/redoc.html` (내부에서 `/v3/api-docs` 로드) |
+| Scalar | `/docs` | `DocsController` → `templates/scalar.html` (내부에서 `/v3/api-docs` 로드) |
+| 루트 | `/` | `DocsController` → `/docs` 로 이동 |
 | Health Check | `/health-check` | `HealthCheckController` |
 
 OpenAPI 메타(`OpenApiConfig`):
 - title `USW Circle Link Server API`, version `v1`
-- servers: `https://api.donggurami.net`, `http://localhost:8080`
+- servers: `/` (문서 화면이 열린 주소로 요청)
 - securityScheme `bearerAuth` (HTTP bearer / JWT), 전역 SecurityRequirement 적용
 
 위 문서 경로는 모두 `permit-all-paths`에 포함되어 **인증 없이 접근 가능**합니다
-(`/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/docs`, `/`, `/health-check`).
+(`/v3/api-docs`, `/v3/api-docs/**`, `/docs`, `/`, `/health-check`).
 
 ---
 

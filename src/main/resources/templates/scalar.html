@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동구라미 API 문서</title>
+</head>
+<body>
+<div id="app"></div>
+<!-- API 문서 화면(Scalar). 내용은 springdoc 이 만드는 /v3/api-docs 다.
+     스크립트는 jsDelivr 에서 버전을 고정해 받고, 무결성 해시(SRI)로 받은 파일이 그 버전 그대로인지 브라우저가 확인한다.
+     AI 질문 기능(agent)은 문서를 Scalar 서버로 올리므로 끈다. -->
+<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.87.0/dist/browser/standalone.js" integrity="sha384-+sgZYb2eSTs2GLw3iFI0qYbCoogQntMNTpDj7r+JdL53zyrzVGjlh2zhF9SPmc7M" crossorigin="anonymous"></script>
+<script>Scalar.createApiReference("#app", {"url": "/v3/api-docs", "agent": {"disabled": true}, "telemetry": false, "showDeveloperTools": "never"});</script>
+</body>
+</html>
