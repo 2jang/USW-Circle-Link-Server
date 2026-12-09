@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://status.2jang.dev"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fstatus.2jang.dev%2Fapi%2Fbadge%3Fid%3Ddonggurami-api%26label%3Dstatus%26up%3DOnline%26down%3DOffline%26colorUp%3D10b981%26colorDown%3Ddf484a&style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=065f46" alt="status" /></a><br />
   <img src="https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white" alt="Java 17" />
   <img src="https://img.shields.io/badge/Spring%20Boot-3.3.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 3.3.1" />
   <img src="https://img.shields.io/badge/MySQL-8.0.35-4479A1?logo=mysql&logoColor=white" alt="MySQL 8.0.35" />
