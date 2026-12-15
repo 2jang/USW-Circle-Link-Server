@@ -21,5 +21,6 @@ docker exec -i -e MYSQL_PWD="$DB_PASSWORD" servers-mysql mysql -u"$DB_USER" "$DB
 UPDATE user_table SET user_pw = '$DEMO_STUDENT_PW_HASH' WHERE user_account = '$DEMO_STUDENT_ACCOUNT';
 UPDATE leader_table SET leader_pw = '$DEMO_LEADER_PW_HASH' WHERE leader_account = '$DEMO_LEADER_ACCOUNT';
 UPDATE admin_table SET admin_pw = '$DEMO_ADMIN_PW_HASH' WHERE admin_account = '$DEMO_ADMIN_ACCOUNT';
+DELETE ev FROM event_verification_table ev JOIN user_table u ON ev.user_uuid = u.uuid WHERE u.user_account = '$DEMO_STUDENT_ACCOUNT';
 SQL
 echo "동구라미 데모 데이터를 되돌렸습니다."

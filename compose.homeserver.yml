@@ -32,6 +32,7 @@ services:
       BASIC_PORT: "8080"
       REDIS_HOST: servers-redis
       REDIS_PORT: "6379"
+      EVENT_CODE: "${DEMO_EVENT_CODE:-1030}"
     mem_limit: 1g
     networks: [servers-net]
     healthcheck:
